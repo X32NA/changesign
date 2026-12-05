@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChangeSign demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped field app, plain and sure, for a contractor standing in a client's kitchen.
+   IDEA: the carbon-copy change-order pad from the truck's glovebox, made digital.
+   PICTURE: the app itself, phone-width, at the top.
+   COLOUR and TYPE: white ground, blueprint blue lead, safety orange accent; Archivo 800 + Archivo.
+   LAYOUT: one centred phone column; sheets and dialogs slide up from the bottom. */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef1f6,#0c1220);--card:light-dark(#ffffff,#151d2e);--ink:light-dark(#141a24,#e8edf6);
+--mute:light-dark(#5b6576,#9aa6ba);--line:light-dark(#dde3ec,#26314a);--blue:light-dark(#1f4fd1,#5d86ff);
+--blue2:light-dark(#e7eeff,#1a2850);--org:#ff6a13;--ok:light-dark(#0f7a3d,#4cd38a);--okbg:light-dark(#e3f6ea,#123224);
+--warn:light-dark(#a24b00,#ffb37a);--warnbg:light-dark(#fff0e3,#3a2412)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:var(--card);box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column}
+.demo{background:var(--org);color:#1b0d00;font-size:13px;font-weight:600;padding:6px 16px;display:flex;justify-content:space-between;gap:8px}
+.demo button{background:none;border:0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+header{padding:14px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+header h1{font-size:20px;font-weight:800;margin:0;flex:1;line-height:1.15}
+.logo{width:30px;height:30px;flex:none}
+.back{border:0;background:var(--blue2);color:var(--blue);border-radius:10px;width:44px;height:44px;font-size:22px;cursor:pointer}
+main{flex:1;padding:16px 16px 110px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:16px}
+.tabs button{border:0;border-radius:9px;min-height:44px;font:600 15px Archivo,sans-serif;background:none;color:var(--mute);cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.card{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;background:var(--card)}
+button.card{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+button.card:hover{border-color:var(--blue)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.t{font-weight:600;font-size:17px}.s{color:var(--mute);font-size:14px}
+.money{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.pill{display:inline-block;font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-w{background:var(--warnbg);color:var(--warn)}.p-d{background:var(--blue2);color:var(--blue)}.p-x{background:var(--bg);color:var(--mute)}
+.big{font-size:clamp(30px,8vw,40px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}
+.bar{height:12px;border-radius:6px;background:var(--bg);overflow:hidden;display:flex;margin:10px 0 6px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute)}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+h2{font-size:15px;font-weight:600;color:var(--mute);margin:22px 0 8px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px Archivo,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:1px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 64px 96px 44px;gap:6px;align-items:center;margin-bottom:8px}
+.item select{grid-column:1/-1}
+.x{border:0;background:var(--bg);color:var(--mute);border-radius:10px;height:44px;font-size:20px;cursor:pointer}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:12px;border:0;font:600 16px Archivo,sans-serif;cursor:pointer;margin-top:10px;background:var(--blue);color:#fff}
+.btn.alt{background:var(--blue2);color:var(--blue)}.btn.org{background:var(--org);color:#1b0d00}
+.btn.ghost{background:none;color:var(--blue);border:1px solid var(--line)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fab{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:min(488px,calc(100% - 32px));box-shadow:0 6px 20px #1f4fd155}
+.totals div{display:flex;justify-content:space-between;padding:3px 0}.totals .g{font-weight:800;font-size:19px;border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photos img{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+canvas.sig{width:100%;height:190px;border:2px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;display:block}
+.paper{background:#fff;color:#111;border-radius:6px;padding:22px 18px;box-shadow:0 2px 10px #0003;font-size:14px}
+.paper h3{margin:0;font-size:20px;font-weight:800;color:#1f4fd1}
+.paper table{width:100%;border-collapse:collapse;margin:12px 0}.paper td,.paper th{border-bottom:1px solid #ddd;padding:6px 4px;text-align:left;vertical-align:top}
+.paper .n{text-align:right;white-space:nowrap}.paper img.sg{max-width:220px;height:auto;border-bottom:1px solid #111}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.steps span{font-size:13px;text-align:center;border-radius:8px;padding:6px 2px;background:var(--bg);color:var(--mute)}
+.steps span.done{background:var(--okbg);color:var(--ok)}.steps span.next{background:var(--warnbg);color:var(--warn);font-weight:600}
+.sheet{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet>div{background:var(--card);width:min(520px,100%);border-radius:18px 18px 0 0;padding:18px 16px 24px;max-height:88vh;overflow:auto;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.sheet>div{animation:none}}
+.mail{background:var(--bg);border-radius:10px;padding:12px;font-size:14px;white-space:pre-wrap}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;font-weight:600;z-index:10;font-size:14px;max-width:90vw}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:14px}
+.sw input{width:24px;height:24px;min-height:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="demo"><span>Demo with sample data. Nothing is sent.</span><button id="reset">Reset demo</button></div>
+  <header id="hdr"></header>
+  <main id="main"></main>
+</div>
+<div id="layer"></div>
+<script>
+{
+const GST=0.05;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const ds=d=>d.toLocaleDateString('en-CA',{month:'short',day:'numeric'});
+const daysAgo=n=>{const d=today();d.setDate(d.getDate()-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const uid=()=>Math.random().toString(36).slice(2,9);
+
+const sample=()=>({
+  biz:'Northline Renovations',
+  jobs:[
+    {id:'j1',client:'Priya Patel',email:'priya.patel@example.com',addr:'11423 92 Ave NW, Edmonton',title:'Kitchen renovation',bid:18500,cos:[
+      {id:'c1',no:1,title:'Move sink to island',items:[{k:'Labour',d:'Re-route plumbing to island',q:6,p:85},{k:'Material',d:'PEX, fittings, drain kit',q:1,p:340}],photos:[],status:'signed',by:'Priya Patel',at:daysAgo(9)+' 4:12 PM',sig:''},
+      {id:'c2',no:2,title:'Upgrade to quartz backsplash',items:[{k:'Material',d:'Quartz slab offcut, 22 sq ft',q:22,p:38},{k:'Labour',d:'Template and install',q:5,p:75},{k:'Credit',d:'Tile backsplash removed from scope',q:1,p:640}],photos:[],status:'sent',by:'',at:'',sig:''}]},
+    {id:'j2',client:'Tom and Erin Walsh',email:'walsh.family@example.com',addr:'5 Lakeview Cres, Sherwood Park',title:'Backyard deck, 16 x 20',bid:14200,cos:[]},
+    {id:'j3',client:'Marc Gagnon',email:'mgagnon@example.com',addr:'208 Whyte Ave, Edmonton',title:'Basement bathroom',bid:9800,cos:[
+      {id:'c3',no:1,title:'Add heated floor',items:[{k:'Material',d:'Heat mat and thermostat',q:1,p:520},{k:'Labour',d:'Install and connect',q:4,p:85}],photos:[],status:'signed',by:'Marc Gagnon',at:daysAgo(21)+' 10:03 AM',sig:''}]}],
+  quotes:[
+    {id:'q1',client:'Dana Kowalski',email:'dana.k@example.com',title:'Fence replacement, 120 ft',amt:7400,sent:daysAgo(8),status:'waiting',auto:true},
+    {id:'q2',client:'Sam Okafor',email:'sokafor@example.com',title:'Paint main floor',amt:3850,sent:daysAgo(2),status:'waiting',auto:true},
+    {id:'q3',client:'Lena Ho',email:'lena.ho@example.com',title:'Laminate flooring, 650 sq ft',amt:6100,sent:daysAgo(16),status:'waiting',auto:true},
+    {id:'q4',client:'Raj Mehta',email:'raj.mehta@example.com',title:'Garage drywall and paint',amt:4300,sent:daysAgo(12),status:'accepted',auto:true}]
+});
+const KEY='changesign-demo-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||sample()}catch(e){S=sample()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let V={v:'home',tab:'jobs'};
+
+const amt=it=>(it.k==='Credit'?-1:1)*(+it.q||0)*(+it.p||0);
+const coSub=co=>co.items.reduce((a,it)=>a+amt(it),0);
+const coTot=co=>coSub(co)*(1+GST);
+const job=id=>S.jobs.find(j=>j.id===id);
+const pill=st=>({signed:'<span class="pill p-ok">Signed</span>',sent:'<span class="pill p-w">Waiting for signature</span>',draft:'<span class="pill p-x">Draft</span>',waiting:'<span class="pill p-w">Waiting</span>',accepted:'<span class="pill p-ok">Accepted</span>',declined:'<span class="pill p-x">Declined</span>'}[st]);
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2400)};
+const logo='<svg class="logo" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="2" width="20" height="26" rx="3" fill="#1f4fd1"/><rect x="7" y="7" width="12" height="2.4" rx="1" fill="#fff"/><rect x="7" y="12" width="9" height="2.4" rx="1" fill="#fff" opacity=".7"/><path d="M8 22c3-4 5 1 7-2s3 1 4 0" stroke="#ff6a13" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+
+function go(v){V=v;render();window.scrollTo(0,0)}
+function head(title,back){$('#hdr').innerHTML=(back?'<button class="back" id="bk" aria-label="Back">‹</button>':logo)+'<h1>'+esc(title)+'</h1>';if(back)$('#bk').onclick=back}
+
+function render(){
+  $('#layer').innerHTML='';
+  ({home,job:jobView,co:coEdit,doc:docView})[V.v]();
+}
+
+function home(){
+  head(S.biz);
+  const w=S.quotes.filter(q=>q.status==='waiting');
+  let h='<div class="tabs" role="tablist"><button class="'+(V.tab==='jobs'?'on':'')+'" data-tab="jobs">Jobs</button><button class="'+(V.tab==='quotes'?'on':'')+'" data-tab="quotes">Quotes ('+w.length+' waiting)</button></div>';
+  if(V.tab==='jobs'){
+    const pend=S.jobs.flatMap(j=>j.cos.filter(c=>c.status==='sent'));
+    if(pend.length)h+='<div class="card" style="background:var(--warnbg);border-color:transparent"><div class="t" style="color:var(--warn)">'+pend.length+' change order'+(pend.length>1?'s':'')+' waiting for a signature</div><div class="s">Get these signed before the extra work starts.</div></div>';
+    h+=S.jobs.map(j=>{const ex=j.cos.filter(c=>c.status==='signed').reduce((a,c)=>a+coSub(c),0);
+      return '<button class="card" data-job="'+j.id+'"><div class="row"><span class="t">'+esc(j.title)+'</span><span class="money">'+fmt(j.bid+ex)+'</span></div><div class="row"><span class="s">'+esc(j.client)+'</span><span class="s">'+(j.cos.length?j.cos.length+' change order'+(j.cos.length>1?'s':''):'No changes yet')+'</span></div></button>'}).join('');
+    h+='<button class="btn fab" id="newjob">+ New job</button>';
+  }else{
+    const wv=w.reduce((a,q)=>a+q.amt,0);
+    h+='<div class="card"><div class="s">Quotes waiting for an answer</div><div class="big">'+fmt(wv)+'</div><div class="s">Reminders go out automatically on day 3, 7 and 14 after sending.</div></div>';
+    h+=S.quotes.slice().sort((a,b)=>(a.status!=='waiting')-(b.status!=='waiting')||a.sent.localeCompare(b.sent)).map(qCard).join('');
+    h+='<button class="btn fab" id="newq">+ Log a quote</button>';
+  }
+  $('#main').innerHTML=h;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go({v:'home',tab:b.dataset.tab}));
+  document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>go({v:'job',id:b.dataset.job}));
+  document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>qSheet(b.dataset.q));
+  $('#newjob')&&($('#newjob').onclick=jobSheet);
+  $('#newq')&&($('#newq').onclick=newQSheet);
+}
+function qInfo(q){const age=Math.round((today()-parse(q.sent))/864e5);const st=[3,7,14].map(d=>({d,cls:age>=d?'done':''}));const nx=st.find(s=>!s.cls);if(nx&&q.status==='waiting'&&q.auto)nx.cls='next';return{age,st,nx}}
+function qCard(q){const {age,st,nx}=qInfo(q);
+  const sub=q.status==='waiting'?(q.auto?(nx?'Next reminder: day '+nx.d+' ('+ds(new Date(parse(q.sent).getTime()+nx.d*864e5))+')':'All reminders sent. Worth a phone call.'):'Reminders paused'):'Sent '+ds(parse(q.sent));
+  return '<button class="card" data-q="'+q.id+'"><div class="row"><span class="t">'+esc(q.title)+'</span><span class="money">'+fmt(q.amt)+'</span></div><div class="row"><span class="s">'+esc(q.client)+' · sent '+age+' day'+(age===1?'':'s')+' ago</span>'+pill(q.status)+'</div>'+(q.status==='waiting'?'<div class="steps">'+st.map(s=>'<span class="'+s.cls+'">Day '+s.d+(s.cls==='done'?' ✓':'')+'</span>').join('')+'</div>':'')+'<div class="s" style="margin-top:6px">'+sub+'</div></button>'}
+
+function sheet(html,bind){$('#layer').innerHTML='<div class="sheet" id="sh"><div role="dialog" aria-modal="true">'+html+'</div></div>';$('#sh').onclick=e=>{if(e.target.id==='sh')$('#layer').innerHTML=''};bind&&bind()}
+function close(){$('#layer').innerHTML=''}
+
+function qSheet(id){const q=S.quotes.find(x=>x.id===id);const {nx}=qInfo(q);
+  const mail='To: '+q.email+'\nSubject: Following up on your quote: '+q.title+'\n\nHi '+q.client.split(' ')[0]+',\n\nJust checking in on the quote I sent for '+q.title.toLowerCase()+' ('+fmt(q.amt)+'). Happy to answer any questions or adjust anything. You can accept it here: [link]\n\nThanks,\n'+S.biz;
+  sheet('<div class="t">'+esc(q.title)+'</div><div class="s">'+esc(q.client)+' · '+fmt(q.amt)+'</div>'+
+  (q.status==='waiting'?'<label class="sw"><span>Automatic reminders (day 3, 7, 14)</span><input type="checkbox" id="auto" '+(q.auto?'checked':'')+'></label><h2>'+(nx?'Next reminder email':'Reminder email')+'</h2><div class="mail">'+esc(mail)+'</div><div class="btns"><button class="btn" id="acc">Mark accepted</button><button class="btn ghost" id="dec">Mark declined</button></div>':'<p class="s">This quote is '+q.status+'.</p><button class="btn alt" id="reopen">Move back to waiting</button>')+
+  '<button class="btn ghost" id="cl">Close</button>',()=>{
+    $('#cl').onclick=close;
+    if($('#auto'))$('#auto').onchange=e=>{q.auto=e.target.checked;save();home()};
+    if($('#acc'))$('#acc').onclick=()=>{q.status='accepted';save();close();home();toast('Quote accepted. Reminders stopped.')};
+    if($('#dec'))$('#dec').onclick=()=>{q.status='declined';save();close();home();toast('Quote marked declined.')};
+    if($('#reopen'))$('#reopen').onclick=()=>{q.status='waiting';save();close();home()};
+  })}
+function newQSheet(){sheet('<div class="t">Log a quote you sent</div><form id="f"><label for="qc">Client name</label><input id="qc" required><label for="qe">Client email</label><input id="qe" type="email" required><label for="qt">Job</label><input id="qt" required placeholder="e.g. Replace front steps"><label for="qa">Quote amount ($)</label><input id="qa" type="number" min="0" step="1" required><button class="btn">Start follow-ups</button></form><button class="btn ghost" id="cl">Cancel</button>',()=>{
+  $('#cl').onclick=close;$('#f').onsubmit=e=>{e.preventDefault();S.quotes.push({id:uid(),client:$('#qc').value.trim(),email:$('#qe').value.trim(),title:$('#qt').value.trim(),amt:+$('#qa').value,sent:daysAgo(0),status:'waiting',auto:true});save();close();home();toast('Follow-ups scheduled for day 3, 7 and 14.')}})}
+function jobSheet(){sheet('<div class="t">New job</div><form id="f"><label for="jc">Client name</label><input id="jc" required><label for="je">Client email</label><input id="je" type="email" required><label for="ja">Address</label><input id="ja"><label for="jt">Job</label><input id="jt" required placeholder="e.g. Ensuite bathroom"><label for="jb">Original quote, before GST ($)</label><input id="jb" type="number" min="0" step="1" required><button class="btn">Create job</button></form><button class="btn ghost" id="cl">Cancel</button>',()=>{
+  $('#cl').onclick=close;$('#f').onsubmit=e=>{e.preventDefault();const j={id:uid(),client:$('#jc').value.trim(),email:$('#je').value.trim(),addr:$('#ja').value.trim(),title:$('#jt').value.trim(),bid:+$('#jb').value,cos:[]};S.jobs.unshift(j);save();go({v:'job',id:j.id})}})}
+
+function jobView(){const j=job(V.id);head(j.title,()=>go({v:'home',tab:'jobs'}));
+  const sg=j.cos.filter(c=>c.status==='signed').reduce((a,c)=>a+coSub(c),0);
+  const pd=j.cos.filter(c=>c.status!=='signed').reduce((a,c)=>a+coSub(c),0);
+  const tot=j.bid+sg+Math.max(pd,0);const pc=v=>(Math.max(v,0)/tot*100).toFixed(1)+'%';
+  let h='<div class="s">'+esc(j.client)+(j.addr?' · '+esc(j.addr):'')+'</div><div class="card" style="margin-top:12px"><div class="s">Job total with signed changes (before GST)</div><div class="big">'+fmt(j.bid+sg)+'</div>'+
+  '<div class="bar" role="img" aria-label="Original quote, signed changes and pending changes"><i style="width:'+pc(j.bid)+';background:var(--blue)"></i><i style="width:'+pc(sg)+';background:var(--ok)"></i><i style="width:'+pc(pd)+';background:var(--org)"></i></div>'+
+  '<div class="legend"><span><b style="background:var(--blue)"></b>Original quote '+fmt(j.bid)+'</span><span><b style="background:var(--ok)"></b>Signed changes '+fmt(sg)+'</span>'+(pd?'<span><b style="background:var(--org)"></b>Not signed yet '+fmt(pd)+'</span>':'')+'</div></div>';
+  h+='<h2>Change orders</h2>'+(j.cos.length?j.cos.slice().reverse().map(c=>'<button class="card" data-co="'+c.id+'"><div class="row"><span class="t">#'+c.no+' '+esc(c.title)+'</span><span class="money">'+fmt(coSub(c))+'</span></div><div class="row"><span class="s">'+(c.status==='signed'?'Signed '+esc(c.at):c.items.length+' line item'+(c.items.length===1?'':'s'))+'</span>'+pill(c.status)+'</div></button>').join(''):'<p class="s">No change orders yet. When the client asks for extra work, write it up here before you start it.</p>');
+  h+='<button class="btn fab org" id="nc">+ New change order</button>';
+  $('#main').innerHTML=h;
+  document.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{const c=j.cos.find(x=>x.id===b.dataset.co);go(c.status==='signed'?{v:'doc',id:j.id,co:c.id}:{v:'co',id:j.id,co:c.id})});
+  $('#nc').onclick=()=>{const c={id:uid(),no:j.cos.length+1,title:'',items:[{k:'Labour',d:'',q:1,p:0}],photos:[],status:'draft',by:'',at:'',sig:''};j.cos.push(c);save();go({v:'co',id:j.id,co:c.id})};
+}
+
+function coEdit(){const j=job(V.id),c=j.cos.find(x=>x.id===V.co);head('Change order #'+c.no,()=>{if(!c.title&&!coSub(c)){j.cos=j.cos.filter(x=>x!==c);save()}go({v:'job',id:j.id})});
+  const draw=()=>{
+    let h='<div class="s">'+esc(j.title)+' · '+esc(j.client)+'</div><label for="ct">What is changing?</label><input id="ct" value="'+esc(c.title)+'" placeholder="e.g. Add pot lights in living room">';
+    h+='<h2>Line items</h2>'+c.items.map((it,i)=>'<div class="item"><select data-i="'+i+'" data-f="k" aria-label="Type">'+['Labour','Material','Credit'].map(o=>'<option'+(o===it.k?' selected':'')+'>'+o+'</option>').join('')+'</select><input data-i="'+i+'" data-f="d" value="'+esc(it.d)+'" placeholder="Description" aria-label="Description"><input data-i="'+i+'" data-f="q" type="number" min="0" step="0.5" value="'+esc(it.q)+'" aria-label="Quantity or hours"><input data-i="'+i+'" data-f="p" type="number" min="0" step="0.01" value="'+esc(it.p)+'" aria-label="Unit price"><button class="x" data-del="'+i+'" aria-label="Remove line">×</button></div>').join('')+
+      '<div class="s" style="margin:-2px 0 6px">Qty or hours · unit price. Credits subtract work removed from the original scope.</div><button class="btn ghost" id="add">+ Add line</button>';
+    h+='<h2>Photos</h2><label class="btn ghost" style="margin-top:0" for="ph">Add photos</label><input id="ph" type="file" accept="image/*" multiple style="display:none"><div class="photos">'+c.photos.map(p=>'<img src="'+p+'" alt="Site photo">').join('')+'</div>';
+    h+='<div class="card totals" style="margin-top:18px" id="tt"></div>';
+    h+='<button class="btn org" id="sign">Client signs on this phone</button><button class="btn alt" id="send">Email a signing link</button>';
+    $('#main').innerHTML=h;tot();
+    $('#ct').oninput=e=>{c.title=e.target.value;save()};
+    document.querySelectorAll('[data-f]').forEach(el=>el.oninput=el.onchange=()=>{const it=c.items[el.dataset.i];it[el.dataset.f]=el.dataset.f==='q'||el.dataset.f==='p'?+el.value:el.value;save();tot()});
+    document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{c.items.splice(+b.dataset.del,1);save();draw()});
+    $('#add').onclick=()=>{c.items.push({k:'Material',d:'',q:1,p:0});save();draw()};
+    $('#ph').onchange=e=>{[...e.target.files].slice(0,4).forEach(f=>{const r=new FileReader();r.onload=()=>shrink(r.result,u=>{c.photos.push(u);save();draw()});r.readAsDataURL(f)})};
+    $('#sign').onclick=()=>{if(ok())signSheet(j,c)};
+    $('#send').onclick=()=>{if(!ok())return;c.status='sent';save();sheet('<div class="t">Signing link ready</div><p class="s">In the real app this email goes to '+esc(j.client)+' right away. They tap the link, review and sign on their own phone.</p><div class="mail">'+esc('To: '+j.email+'\nSubject: Please review change order #'+c.no+': '+c.title+'\n\nHi '+j.client.split(' ')[0]+',\n\nHere is the change we discussed for your '+j.title.toLowerCase()+'. New amount: '+fmt(coTot(c))+' including GST.\n\nReview and sign: [link]\n\nThanks,\n'+S.biz)+'</div><button class="btn" id="cl">Done</button>',()=>$('#cl').onclick=()=>{close();go({v:'job',id:j.id})})};
+  };
+  const tot=()=>{const s=coSub(c);$('#tt').innerHTML='<div><span>Subtotal</span><span class="money">'+fmt(s)+'</span></div><div><span>GST 5%</span><span class="money">'+fmt(s*GST)+'</span></div><div class="g"><span>Change order total</span><span class="money">'+fmt(s*(1+GST))+'</span></div><div class="s" style="margin-top:6px">New job total: '+fmt(j.bid+j.cos.filter(x=>x.status==='signed'&&x!==c).reduce((a,x)=>a+coSub(x),0)+s)+' before GST</div>'};
+  const ok=()=>{if(!c.title.trim()){toast('Add a short title first.');$('#ct').focus();return false}if(!c.items.some(i=>i.d&&i.p)){toast('Add at least one line with a price.');return false}return true};
+  draw();
+}
+function shrink(src,cb){const im=new Image();im.onload=()=>{const k=Math.min(1,480/Math.max(im.width,im.height));const cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL('image/jpeg',.7))};im.src=src}
+
+function signSheet(j,c){sheet('<div class="t">Hand the phone to '+esc(j.client)+'</div><div class="card totals" style="margin-top:10px"><div><span>#'+c.no+' '+esc(c.title)+'</span></div>'+c.items.filter(i=>i.d).map(i=>'<div><span class="s">'+esc(i.d)+'</span><span class="money">'+fmt(amt(i))+'</span></div>').join('')+'<div class="g"><span>Total incl. GST</span><span class="money">'+fmt(coTot(c))+'</span></div></div><p class="s">By signing, I approve this change to the work and price.</p><label for="sn">Your name</label><input id="sn" value="'+esc(j.client)+'"><label>Sign below</label><canvas class="sig" id="pad" aria-label="Signature pad"></canvas><div class="btns"><button class="btn ghost" id="clr">Clear</button><button class="btn org" id="ok">Approve and sign</button></div>',()=>{
+  const cv=$('#pad'),r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap='round';x.strokeStyle='#111';let down=false,inked=false;
+  const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  cv.onpointerdown=e=>{down=true;cv.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e))};
+  cv.onpointermove=e=>{if(!down)return;x.lineTo(...pt(e));x.stroke();inked=true};
+  cv.onpointerup=cv.onpointercancel=()=>down=false;
+  $('#clr').onclick=()=>{x.clearRect(0,0,cv.width,cv.height);inked=false};
+  $('#ok').onclick=()=>{if(!inked){toast('Please sign in the box.');return}if(!$('#sn').value.trim()){toast('Please type your name.');return}
+    c.sig=cv.toDataURL('image/png');c.by=$('#sn').value.trim();const n=new Date();c.at=daysAgo(0)+' '+n.toLocaleTimeString('en-CA',{hour:'numeric',minute:'2-digit'});c.status='signed';save();close();go({v:'doc',id:j.id,co:c.id});toast('Signed. PDF emailed to you and the client.')};
+})}
+
+function docView(){const j=job(V.id),c=j.cos.find(x=>x.id===V.co);head('Signed copy',()=>go({v:'job',id:j.id}));const s=coSub(c);
+  $('#main').innerHTML='<p class="s" style="margin-top:0">This is the PDF both of you receive by email.</p><div class="paper"><div class="row"><h3>'+esc(S.biz)+'</h3><span style="font-size:13px">Change order #'+c.no+'</span></div><p style="margin:10px 0 0"><b>Client:</b> '+esc(j.client)+'<br><b>Job:</b> '+esc(j.title)+(j.addr?'<br><b>Address:</b> '+esc(j.addr):'')+'</p><p style="margin:10px 0 0"><b>Change:</b> '+esc(c.title)+'</p><table><tr><th>Item</th><th class="n">Qty</th><th class="n">Amount</th></tr>'+c.items.filter(i=>i.d).map(i=>'<tr><td>'+esc(i.k)+': '+esc(i.d)+'</td><td class="n">'+esc(i.q)+'</td><td class="n">'+fmt(amt(i))+'</td></tr>').join('')+'<tr><td colspan="2">Subtotal</td><td class="n">'+fmt(s)+'</td></tr><tr><td colspan="2">GST 5%</td><td class="n">'+fmt(s*GST)+'</td></tr><tr><td colspan="2"><b>Total</b></td><td class="n"><b>'+fmt(s*(1+GST))+'</b></td></tr></table>'+
+  (c.photos.length?'<div class="photos">'+c.photos.map(p=>'<img src="'+p+'" alt="Site photo">').join('')+'</div>':'')+
+  '<p style="margin:14px 0 4px">Approved by '+esc(c.by)+' on '+esc(c.at)+'</p>'+(c.sig?'<img class="sg" src="'+c.sig+'" alt="Client signature">':'<div style="font:italic 26px Georgia,serif;border-bottom:1px solid #111;max-width:220px">'+esc(c.by)+'</div>')+'</div><button class="btn alt" id="bj">Back to job</button>';
+  $('#bj').onclick=()=>go({v:'job',id:j.id});
+}
+
+$('#reset').onclick=()=>{S=sample();save();go({v:'home',tab:'jobs'});toast('Demo reset.')};
+render();
+}
+</script>
+</body>
+</html>
